@@ -119,3 +119,14 @@ The report includes the database design, ER diagram, SQL implementation, query e
 The Disaster Management System demonstrates the use of relational database concepts to organize emergency management information.
 
 Through its relational structure, SQL operations, constraints, and queries, the project provides a practical example of how database systems can support disaster response coordination and information management.
+
+## Cloud Database
+
+Platform: Supabase
+Database Engine: PostgreSQL
+
+Supabase Project:
+https://supabase.com/dashboard/project/txnushykwezgcvsbsqju
+
+The database contains 10 tables and 48 sample records.
+All 15 SQL queries were tested successfully.
