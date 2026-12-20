@@ -1,0 +1,125 @@
+
+PRAGMA foreign_keys = ON;
+
+BEGIN TRANSACTION;
+
+-- 1. LOCATION
+INSERT INTO LOCATION
+(location_id, city, district, address, latitude, longitude)
+VALUES
+(1, 'Nicosia', 'Central', 'Residential Area', NULL, NULL),
+(2, 'Kyrenia', 'Central', 'Wildfire Area', NULL, NULL),
+(3, 'Famagusta', 'Central', 'Earthquake Area', NULL, NULL),
+(4, 'Limassol', 'Central', 'Urban Area', NULL, NULL);
+
+-- 2. DISASTER
+INSERT INTO DISASTER
+(disaster_id, disaster_name, disaster_type, severity,
+ start_date, end_date, status, location_id)
+VALUES
+(1, 'Nicosia Flood', 'Flood', 'Critical',
+ '2026-12-19', NULL, 'Active', 1),
+(2, 'Kyrenia Wildfire', 'Wildfire', 'High',
+ '2026-12-19', NULL, 'Active', 2),
+(3, 'Famagusta Earthquake', 'Earthquake', 'High',
+ '2026-12-19', NULL, 'Under Control', 3),
+(4, 'Limassol Storm', 'Storm', 'Medium',
+ '2026-12-19', NULL, 'Active', 4);
+
+-- 3. INCIDENT_REPORT
+INSERT INTO INCIDENT_REPORT
+(report_id, disaster_id, location_id, report_date,
+ description, priority, status)
+VALUES
+(1, 1, 1, '2026-12-19 08:00:00',
+ 'Residential area flooded', 'Critical', 'In Progress'),
+(2, 1, 1, '2026-12-19 08:00:00',
+ 'Roads blocked by water', 'High', 'Pending'),
+(3, 1, 1, '2026-12-19 08:00:00',
+ 'People trapped in buildings', 'Critical', 'In Progress'),
+(4, 2, 2, '2026-12-19 08:00:00',
+ 'Wildfire approaching homes', 'High', 'In Progress'),
+(5, 2, 2, '2026-12-19 08:00:00',
+ 'Smoke affecting residents', 'Medium', 'Pending'),
+(6, 3, 3, '2026-12-19 08:00:00',
+ 'Building damage reported', 'High', 'Pending'),
+(7, 4, 4, '2026-12-19 08:00:00',
+ 'Trees blocking roads', 'Medium', 'Pending');
+
+-- 4. RESPONSE_TEAM
+INSERT INTO RESPONSE_TEAM
+(team_id, team_name, team_type, contact_number, availability_status)
+VALUES
+(1, 'Alpha Rescue', 'Rescue', '100001', 'Busy'),
+(2, 'Medical Unit', 'Medical', '100002', 'Busy'),
+(3, 'Fire Unit', 'Fire', '100003', 'Busy'),
+(4, 'Logistics Team', 'Logistics', '100004', 'Available');
+
+-- 5. TEAM_MEMBER
+INSERT INTO TEAM_MEMBER
+(member_id, team_id, full_name, role, phone_number)
+VALUES
+(1, 1, 'Ahmed Hassan', 'Team Leader', '200001'),
+(2, 1, 'John Smith', 'Rescue Officer', '200002'),
+(3, 2, 'Sara Ali', 'Medical Officer', '200003'),
+(4, 2, 'Adam Brown', 'Paramedic', '200004'),
+(5, 3, 'Mohammed Omar', 'Firefighter', '200005'),
+(6, 4, 'David Lee', 'Logistics Officer', '200006');
+
+-- 6. VICTIM
+INSERT INTO VICTIM
+(victim_id, report_id, full_name, age, gender,
+ medical_condition, victim_status)
+VALUES
+(1, 1, 'Ali Hassan', 25, 'Male', 'Stable', 'Rescued'),
+(2, 1, 'Sara Ahmed', 32, 'Female', 'Requires treatment', 'Injured'),
+(3, 2, 'John Adams', 40, 'Male', 'Unknown', 'Missing'),
+(4, 3, 'Mary Brown', 28, 'Female', 'Stable', 'Rescued'),
+(5, 4, 'Omar Khaled', 35, 'Male', 'Requires treatment', 'Injured'),
+(6, 6, 'David Wilson', 50, 'Male', 'Unknown', 'Missing');
+
+-- 7. SHELTER
+INSERT INTO SHELTER
+(shelter_id, location_id, shelter_name, capacity,
+ current_occupancy, status)
+VALUES
+(1, 1, 'Nicosia Emergency Shelter', 200, 150, 'Open'),
+(2, 2, 'Kyrenia Community Shelter', 100, 60, 'Open'),
+(3, 3, 'Famagusta Relief Center', 150, 150, 'Full'),
+(4, 4, 'Limassol Emergency Center', 120, 45, 'Open');
+
+-- 8. RESOURCE
+INSERT INTO RESOURCE
+(resource_id, resource_name, category, unit)
+VALUES
+(1, 'Drinking Water', 'Essential Supplies', 'Bottles'),
+(2, 'Food Packages', 'Food', 'Packages'),
+(3, 'Blankets', 'Clothing', 'Pieces'),
+(4, 'Medical Kits', 'Medical', 'Kits');
+
+-- 9. DISPATCH
+INSERT INTO DISPATCH
+(dispatch_id, report_id, team_id, dispatch_time,
+ arrival_time, completion_time, status)
+VALUES
+(1, 1, 1, '2026-12-19 08:00:00',
+ '2026-12-19 08:20:00', '2026-12-19 10:00:00', 'Completed'),
+(2, 1, 2, '2026-12-19 08:10:00',
+ '2026-12-19 08:25:00', NULL, 'Arrived'),
+(3, 4, 3, '2026-12-19 09:00:00',
+ '2026-12-19 09:30:00', NULL, 'Arrived'),
+(4, 6, 1, '2026-12-19 10:00:00',
+ NULL, NULL, 'Dispatched');
+
+-- 10. RESOURCE_ALLOCATION
+INSERT INTO RESOURCE_ALLOCATION
+(allocation_id, resource_id, shelter_id, dispatch_id,
+ quantity, allocation_date)
+VALUES
+(1, 1, 1, NULL, 500, '2026-12-19'),
+(2, 2, 1, NULL, 200, '2026-12-19'),
+(3, 3, 2, NULL, 100, '2026-12-19'),
+(4, 4, 3, NULL, 50, '2026-12-19'),
+(5, 1, NULL, 1, 100, '2026-12-19');
+
+COMMIT;

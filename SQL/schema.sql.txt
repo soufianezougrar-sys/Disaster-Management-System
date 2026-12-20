@@ -1,0 +1,166 @@
+
+PRAGMA foreign_keys = ON;
+
+-- 1. LOCATION
+CREATE TABLE IF NOT EXISTS LOCATION (
+    location_id INTEGER PRIMARY KEY,
+    city TEXT NOT NULL,
+    district TEXT,
+    address TEXT,
+    latitude REAL,
+    longitude REAL
+);
+
+-- 2. DISASTER
+CREATE TABLE IF NOT EXISTS DISASTER (
+    disaster_id INTEGER PRIMARY KEY,
+    disaster_name TEXT NOT NULL,
+    disaster_type TEXT NOT NULL,
+    severity TEXT NOT NULL
+        CHECK (severity IN ('Low', 'Medium', 'High', 'Critical')),
+    start_date TEXT NOT NULL,
+    end_date TEXT,
+    status TEXT NOT NULL
+        CHECK (status IN ('Active', 'Under Control', 'Resolved')),
+    location_id INTEGER NOT NULL,
+    FOREIGN KEY (location_id) REFERENCES LOCATION(location_id)
+);
+
+-- 3. INCIDENT_REPORT
+CREATE TABLE IF NOT EXISTS INCIDENT_REPORT (
+    report_id INTEGER PRIMARY KEY,
+    disaster_id INTEGER NOT NULL,
+    location_id INTEGER NOT NULL,
+    report_date TEXT NOT NULL,
+    description TEXT NOT NULL,
+    priority TEXT NOT NULL
+        CHECK (priority IN ('Low', 'Medium', 'High', 'Critical')),
+    status TEXT NOT NULL
+        CHECK (status IN ('Pending', 'In Progress', 'Resolved', 'Cancelled')),
+    FOREIGN KEY (disaster_id) REFERENCES DISASTER(disaster_id),
+    FOREIGN KEY (location_id) REFERENCES LOCATION(location_id)
+);
+
+-- 4. RESPONSE_TEAM
+CREATE TABLE IF NOT EXISTS RESPONSE_TEAM (
+    team_id INTEGER PRIMARY KEY,
+    team_name TEXT NOT NULL,
+    team_type TEXT NOT NULL,
+    contact_number TEXT,
+    availability_status TEXT NOT NULL
+        CHECK (availability_status IN ('Available', 'Busy', 'Unavailable'))
+);
+
+-- 5. TEAM_MEMBER
+CREATE TABLE IF NOT EXISTS TEAM_MEMBER (
+    member_id INTEGER PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    full_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    phone_number TEXT,
+    FOREIGN KEY (team_id) REFERENCES RESPONSE_TEAM(team_id)
+);
+
+-- 6. VICTIM
+CREATE TABLE IF NOT EXISTS VICTIM (
+    victim_id INTEGER PRIMARY KEY,
+    report_id INTEGER NOT NULL,
+    full_name TEXT NOT NULL,
+    age INTEGER,
+    gender TEXT,
+    medical_condition TEXT,
+    victim_status TEXT NOT NULL
+        CHECK (victim_status IN ('Missing', 'Injured', 'Rescued', 'Deceased')),
+    FOREIGN KEY (report_id) REFERENCES INCIDENT_REPORT(report_id)
+);
+
+-- 7. SHELTER
+CREATE TABLE IF NOT EXISTS SHELTER (
+    shelter_id INTEGER PRIMARY KEY,
+    location_id INTEGER NOT NULL,
+    shelter_name TEXT NOT NULL,
+    capacity INTEGER NOT NULL CHECK (capacity >= 0),
+    current_occupancy INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL
+        CHECK (status IN ('Open', 'Full', 'Closed')),
+    CHECK (current_occupancy >= 0),
+    CHECK (current_occupancy <= capacity),
+    FOREIGN KEY (location_id) REFERENCES LOCATION(location_id)
+);
+
+-- 8. RESOURCE
+CREATE TABLE IF NOT EXISTS RESOURCE (
+    resource_id INTEGER PRIMARY KEY,
+    resource_name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    unit TEXT NOT NULL
+);
+
+-- 9. DISPATCH
+CREATE TABLE IF NOT EXISTS DISPATCH (
+    dispatch_id INTEGER PRIMARY KEY,
+    report_id INTEGER NOT NULL,
+    team_id INTEGER NOT NULL,
+    dispatch_time TEXT NOT NULL,
+    arrival_time TEXT,
+    completion_time TEXT,
+    status TEXT NOT NULL
+        CHECK (status IN ('Dispatched', 'Arrived', 'Completed', 'Cancelled')),
+    CHECK (arrival_time IS NULL OR arrival_time >= dispatch_time),
+    CHECK (completion_time IS NULL OR
+           (arrival_time IS NOT NULL AND completion_time >= arrival_time)),
+    FOREIGN KEY (report_id) REFERENCES INCIDENT_REPORT(report_id),
+    FOREIGN KEY (team_id) REFERENCES RESPONSE_TEAM(team_id)
+);
+
+-- 10. RESOURCE_ALLOCATION
+CREATE TABLE IF NOT EXISTS RESOURCE_ALLOCATION (
+    allocation_id INTEGER PRIMARY KEY,
+    resource_id INTEGER NOT NULL,
+    shelter_id INTEGER,
+    dispatch_id INTEGER,
+    quantity REAL NOT NULL CHECK (quantity > 0),
+    allocation_date TEXT NOT NULL,
+    CHECK (
+        (shelter_id IS NOT NULL AND dispatch_id IS NULL)
+        OR
+        (shelter_id IS NULL AND dispatch_id IS NOT NULL)
+    ),
+    FOREIGN KEY (resource_id) REFERENCES RESOURCE(resource_id),
+    FOREIGN KEY (shelter_id) REFERENCES SHELTER(shelter_id),
+    FOREIGN KEY (dispatch_id) REFERENCES DISPATCH(dispatch_id)
+);
+
+-- INDEXES FOR FOREIGN KEYS
+CREATE INDEX IF NOT EXISTS idx_disaster_location
+    ON DISASTER(location_id);
+
+CREATE INDEX IF NOT EXISTS idx_report_disaster
+    ON INCIDENT_REPORT(disaster_id);
+
+CREATE INDEX IF NOT EXISTS idx_report_location
+    ON INCIDENT_REPORT(location_id);
+
+CREATE INDEX IF NOT EXISTS idx_team_member_team
+    ON TEAM_MEMBER(team_id);
+
+CREATE INDEX IF NOT EXISTS idx_victim_report
+    ON VICTIM(report_id);
+
+CREATE INDEX IF NOT EXISTS idx_shelter_location
+    ON SHELTER(location_id);
+
+CREATE INDEX IF NOT EXISTS idx_dispatch_report
+    ON DISPATCH(report_id);
+
+CREATE INDEX IF NOT EXISTS idx_dispatch_team
+    ON DISPATCH(team_id);
+
+CREATE INDEX IF NOT EXISTS idx_allocation_resource
+    ON RESOURCE_ALLOCATION(resource_id);
+
+CREATE INDEX IF NOT EXISTS idx_allocation_shelter
+    ON RESOURCE_ALLOCATION(shelter_id);
+
+CREATE INDEX IF NOT EXISTS idx_allocation_dispatch
+    ON RESOURCE_ALLOCATION(dispatch_id);
