@@ -100,7 +100,7 @@ The query screenshots are provided in the `SQL/queries/Screenshots/` directory.
 
 | Name | Student Number | Contribution |
 |---|---|---|
-| Soufiane Zougrar | 22411716 | ERD design, 15 SQL queries, report preparation, and half of the GitHub repository work. |
+| Soufiane Zougrar | 22411716 | ERD design, 15 SQL queries, report preparation, and half of the GitHub repository work,created and maintained the cloud database. |
 | Amir Sami | 22320625 | DDL and DML development, and half of the GitHub repository work. |
 | Ozioma Claire Ihugba | 22421816 | |
 | Mohammed Elamin | 22306950 | Preparation and delivery of the project presentation. |
