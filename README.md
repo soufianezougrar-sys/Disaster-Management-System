@@ -1,132 +1,119 @@
-
 # Disaster Management System (DMS)
 
-**Course:** CMPE343 – Database Management Systems and Programming I  
-**Semester:** Fall 2026–2027  
-**Project:** Disaster Management System Database
+**Course:** CMPE343 – Database Management Systems and Programming I
+**Instructors:** Prof. Dr. Melike Şah Direkoğlu and Behnam Shahriari
+**Semester:** Fall 2026–2027
 
-## 1. Project Overview
+📄 **[Project Report (PDF)](Report.pdf)**
 
-The Disaster Management System (DMS) is a database project designed to organize and manage information related to disasters and emergency response operations.
-
-The system stores information about disaster locations, incident reports, response teams, team members, victims, shelters, available resources, dispatch operations, and resource allocations.
-
-Its purpose is to support the organization and management of emergency response information through a structured relational database.
-
-## 2. Project Objectives
-
-- Manage disaster information and locations.
-- Record and track emergency incident reports.
-- Manage response teams and their members.
-- Maintain victim information and statuses.
-- Monitor shelter capacity and occupancy.
-- Manage emergency resources and allocations.
-- Record team dispatches and response times.
-- Retrieve useful information through SQL queries.
-
-## 3. Database Design
-
-The database contains 10 relational tables:
-
-1. LOCATION
-2. DISASTER
-3. INCIDENT_REPORT
-4. RESPONSE_TEAM
-5. TEAM_MEMBER
-6. VICTIM
-7. SHELTER
-8. RESOURCE
-9. DISPATCH
-10. RESOURCE_ALLOCATION
-
-The database uses primary keys, foreign keys, constraints, and indexes to maintain data integrity and establish relationships between tables.
-
-## 4. Technologies Used
-
-- **Database:** SQLite
-- **Database management:** DB Browser for SQLite
-- **SQL:** DDL, DML, joins, subqueries, aggregate functions, and built-in functions
-- **Version control:** Git and GitHub
-
-## 5. Repository Structure
-
-```text
-Disaster-Management-System/
-│
-├── ERD/
-│   ├── screenshot/
-│   │   └── ER-diagram.png
-│   └── README.md
-│
-├── SQL/
-│   ├── schema.sql
-│   ├── data.sql
-│   ├── README.md
-│   └── queries/
-│       ├── queries.sql
-│       ├── README.md
-│       └── Screenshots/
-│           ├── 1st_query.png
-│           ├── 2nd_query.png
-│           └── ...
-│
-├── README.md
-└── Report.pdf
-```
-
-## 6. SQL Files
-
-| File | Description |
-|---|---|
-| `schema.sql` | Creates the database tables, relationships, constraints, and indexes. |
-| `data.sql` | Inserts sample records into the database tables. |
-| `queries.sql` | Contains the 15 SQL queries developed for the project. |
-
-The query screenshots are provided in the `SQL/queries/Screenshots/` directory.
-
-## 7. How to Run the Database
-
-1. Install DB Browser for SQLite.
-2. Create a new SQLite database.
-3. Open the Execute SQL tab.
-4. Execute the contents of `SQL/schema.sql`.
-5. Execute the contents of `SQL/data.sql`.
-6. Execute the queries in `SQL/queries/queries.sql`.
-7. Browse the database tables and inspect the query results.
-
-**Note:** This repository currently contains the SQLite implementation. The assignment's cloud-hosting requirement must be addressed separately through an approved cloud database platform or instructor approval.
-
-## 8. Project Members
+## Project Members
 
 | Name | Student Number | Contribution |
 |---|---|---|
-| Soufiane Zougrar | 22411716 | ERD design, 15 SQL queries, report preparation, and half of the GitHub repository work,created and maintained the cloud database. |
+| Soufiane Zougrar | 22411716 | ERD design, the 15 SQL queries, cloud database (Supabase), report preparation, and half of the GitHub repository work. |
 | Amir Sami | 22320625 | DDL and DML development, and half of the GitHub repository work. |
 | Ozioma Claire Ihugba | 22421816 | |
 | Mohammed Elamin | 22306950 | Preparation and delivery of the project presentation. |
 | Emmanuel Lukungu Mbavu | 22318784 | |
 
-## 9. Project Documentation
+## 1. Overview
 
-The complete project report is available here:
+The Disaster Management System is a relational database for organizing emergency-response information: disaster events and locations, incident reports, response teams and members, victims, shelters, resources, team dispatches and resource allocations. Its queries help management see which disasters are most severe, how many victims are missing or injured, how much shelter capacity is left, which teams are busy or idle, how quickly teams arrive, and where resources have been sent.
 
-**[Disaster Management System – Project Report](Report.pdf)**
+## 2. Database Design
 
-The report includes the database design, ER diagram, SQL implementation, query explanations, screenshots, and project results.
+The database has **10 tables** connected by **11 foreign keys**:
 
-## 10. Conclusion
+| Table | Stores | References |
+|---|---|---|
+| `location` | City, district, address, GPS coordinates | – |
+| `disaster` | Disaster event, type, severity, dates, status | `location` |
+| `incident_report` | Reports submitted about a disaster | `disaster`, `location` |
+| `response_team` | Rescue, medical, fire and logistics teams | – |
+| `team_member` | Members of each team | `response_team` |
+| `victim` | Victim details and status | `incident_report` |
+| `shelter` | Capacity, occupancy and status | `location` |
+| `resource` | Types of emergency resources | – |
+| `dispatch` | Team dispatches with dispatch/arrival/completion times | `incident_report`, `response_team` |
+| `resource_allocation` | Resources sent to a shelter **or** a dispatch | `resource`, `shelter`, `dispatch` |
 
-The Disaster Management System demonstrates the use of relational database concepts to organize emergency management information.
+Constraints include primary keys, foreign keys, `NOT NULL`, `CHECK` constraints (allowed status values, occupancy ≤ capacity, arrival after dispatch, exactly one allocation target) and `DEFAULT` values (statuses, occupancy, dates).
 
-Through its relational structure, SQL operations, constraints, and queries, the project provides a practical example of how database systems can support disaster response coordination and information management.
+### ER Diagram
 
-## Cloud Database
+![ER Diagram](ERD/screenshot/ER-diagram.png)
 
-Platform: Supabase
-Database Engine: PostgreSQL
+## 3. Repository Structure
 
-Supabase Project:
-https://supabase.com/dashboard/project/txnushykwezgcvsbsqju
+```text
+Disaster-Management-System/
+├── ERD/
+│   └── screenshot/ER-diagram.png
+├── SQL/
+│   ├── schema.sql            DDL: tables, constraints, indexes (SQLite)
+│   ├── data.sql              DML: INSERT, UPDATE and DELETE (SQLite)
+│   ├── queries/
+│   │   ├── queries.sql       The 15 queries (SQLite)
+│   │   └── Screenshots/      Result screenshot for each query (1st_query.png … 15th_query.png)
+│   └── postgresql/           Same scripts for Supabase / PostgreSQL
+│       ├── schema.sql
+│       ├── data.sql
+│       └── queries.sql
+├── Report.pdf
+└── README.md
+```
 
-The database contains 10 tables and 48 sample records.
-All 15 SQL queries were tested successfully.
+## 4. SQL Files
+
+| File | Contents |
+|---|---|
+| [`SQL/schema.sql`](SQL/schema.sql) | Creates the 10 tables with primary keys, foreign keys, CHECK constraints, default values and indexes. |
+| [`SQL/data.sql`](SQL/data.sql) | Inserts 48 sample records, then demonstrates **UPDATE** (adds GPS coordinates, changes a contact number) and **DELETE** (removes a duplicate victim record). |
+| [`SQL/queries/queries.sql`](SQL/queries/queries.sql) | 15 queries using INNER/LEFT JOIN, subqueries, GROUP BY, HAVING, ORDER BY, COUNT, SUM, AVG, ROUND, NULLIF, UPPER and julianday. |
+| [`SQL/postgresql/`](SQL/postgresql/) | PostgreSQL versions for Supabase. Only differences: no `PRAGMA`, `to_char(now(), …)` date defaults, and Query 13 uses `EXTRACT(EPOCH …)` instead of `julianday`. |
+
+### Queries
+
+| # | Query | Techniques |
+|---|---|---|
+| 1 | Disasters with their locations | INNER JOIN |
+| 2 | Incident reports with disaster and location | Two JOINs |
+| 3 | Critical disasters | WHERE, ORDER BY |
+| 4 | Number of disasters by type | COUNT, GROUP BY |
+| 5 | Number of victims by status | COUNT, GROUP BY |
+| 6 | Available places in shelters | Arithmetic, WHERE |
+| 7 | Average occupancy and percentage | AVG, ROUND, NULLIF |
+| 8 | Dispatches per response team | LEFT JOIN, COUNT |
+| 9 | Resources allocated to each shelter | JOINs, SUM, GROUP BY |
+| 10 | Disasters with more than two reports | GROUP BY, HAVING |
+| 11 | Teams never dispatched | LEFT JOIN, IS NULL |
+| 12 | Most recent incident reports | Subquery, MAX |
+| 13 | Average response time (minutes) | Date/time function (julianday / EXTRACT) |
+| 14 | Team members and roles in uppercase | String function UPPER, JOIN |
+| 15 | Shelters above average occupancy | Subquery, AVG |
+
+Screenshots of every result are in [`SQL/queries/Screenshots/`](SQL/queries/Screenshots/).
+
+## 5. How to Run
+
+**SQLite (e.g. DB Browser for SQLite):**
+1. Create a new empty database.
+2. Run `SQL/schema.sql`, then `SQL/data.sql`.
+3. Run the queries in `SQL/queries/queries.sql`.
+
+**Supabase / PostgreSQL:**
+1. Open the project's SQL Editor.
+2. Run `SQL/postgresql/schema.sql`, then `SQL/postgresql/data.sql`.
+3. Run the queries in `SQL/postgresql/queries.sql`.
+
+Both versions return the same results.
+
+## 6. Cloud Database
+
+- **Platform:** Supabase
+- **Engine:** PostgreSQL
+- **Project:** https://supabase.com/dashboard/project/txnushykwezgcvsbsqju (all group members are invited as collaborators)
+
+## 7. Conclusion
+
+The Disaster Management System shows how a relational design with keys, constraints and well-chosen queries can turn emergency data into information that helps coordinate a disaster response.
